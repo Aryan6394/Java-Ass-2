@@ -11,6 +11,21 @@ https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
 
 version="6.0">
 
+<context-param>
+	<param-name>SUPABASE_URL</param-name>
+	<param-value>https://dnffgmqphijrqzartmoc.supabase.co</param-value>
+</context-param>
+
+<context-param>
+	<param-name>SUPABASE_ANON_KEY</param-name>
+	<param-value>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmZnbXFwaGlqcnF6YXJ0bW9jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyMDQwOTIsImV4cCI6MjA5NDc4MDA5Mn0.iZqtMuciveJ6_HIca1U66xmsnOxkC0zXzc-gtqVEi_8</param-value>
+</context-param>
+
+<context-param>
+	<param-name>SUPABASE_SERVICE_ROLE_KEY</param-name>
+	<param-value>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuZmZnbXFwaGlqcnF6YXJ0bW9jIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3OTIwNDA5MiwiZXhwIjoyMDk0NzgwMDkyfQ.rwtsp3NBCSQDlErGbevGU-7-k-deHNFj5TCigtXSLY8</param-value>
+</context-param>
+
 <welcome-file-list>
 
 <welcome-file>

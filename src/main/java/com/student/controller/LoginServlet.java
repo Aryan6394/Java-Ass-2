@@ -17,29 +17,39 @@ public class LoginServlet extends HttpServlet {
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        String username =
-                request.getParameter("username");
+        String email =
+                request.getParameter("email");
 
         String password =
                 request.getParameter("password");
 
-        // Simple hardcoded login
-        if(username.equals("admin")
-           && password.equals("123")) {
+        if (email == null || password == null) {
+            response.getWriter()
+                    .println("Invalid Login");
+            return;
+        }
+
+        // Simple hardcoded admin login
+        if (email.equals("admin@gmail.com")
+                && password.equals("admin123")) {
 
             // SESSION
             HttpSession session =
                     request.getSession();
 
             session.setAttribute(
-                    "user",
-                    username);
+                    "userEmail",
+                    email);
+
+            session.setAttribute(
+                    "role",
+                    "admin");
 
             // COOKIE
             Cookie cookie =
                     new Cookie(
-                    "username",
-                    username);
+                    "adminEmail",
+                    email);
 
             cookie.setMaxAge(3600);
 
