@@ -40,23 +40,49 @@ public class AttendanceServlet extends HttpServlet {
             return;
         }
 
-        String userEmail = request.getParameter("userEmail");
+        String[] allEmails = request.getParameterValues("allEmails");
+        String[] presentEmails = request.getParameterValues("presentEmails");
         String date = request.getParameter("date");
-        String status = request.getParameter("status");
 
-        if (isBlank(userEmail) || isBlank(date) || isBlank(status)) {
-            response.sendRedirect("../jsp/dashboard.jsp?error=missing");
+        if (allEmails == null || allEmails.length == 0 || isBlank(date)) {
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/jsp/dashboard.jsp?error=missing");
             return;
         }
 
         String markedBy = String.valueOf(session.getAttribute("userEmail"));
 
-        String jsonBody = "{"
-                + "\"user_email\":\"" + escapeJson(userEmail) + "\","
-                + "\"date\":\"" + escapeJson(date) + "\","
-                + "\"status\":\"" + escapeJson(status) + "\","
-                + "\"marked_by\":\"" + escapeJson(markedBy) + "\""
-                + "}";
+        // Build a JSON array for bulk insert
+        StringBuilder jsonBuilder = new StringBuilder();
+        jsonBuilder.append("[");
+        
+        for (int i = 0; i < allEmails.length; i++) {
+            String email = allEmails[i];
+            
+            // Check if this email is in the presentEmails array
+            String status = "absent";
+            if (presentEmails != null) {
+                for (String present : presentEmails) {
+                    if (present.equals(email)) {
+                        status = "present";
+                        break;
+                    }
+                }
+            }
+
+            jsonBuilder.append("{")
+                    .append("\"user_email\":\"").append(escapeJson(email)).append("\",")
+                    .append("\"date\":\"").append(escapeJson(date)).append("\",")
+                    .append("\"status\":\"").append(status).append("\",")
+                    .append("\"marked_by\":\"").append(escapeJson(markedBy)).append("\"")
+                    .append("}");
+            
+            if (i < allEmails.length - 1) {
+                jsonBuilder.append(",");
+            }
+        }
+        jsonBuilder.append("]");
 
         HttpRequest supabaseRequest = HttpRequest.newBuilder()
                 .uri(URI.create(supabaseUrl + "/rest/v1/attendance"))
@@ -64,7 +90,7 @@ public class AttendanceServlet extends HttpServlet {
                 .header("Authorization", "Bearer " + serviceRoleKey)
                 .header("Content-Type", "application/json")
                 .header("Prefer", "return=representation")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBuilder.toString()))
                 .build();
 
         try {
@@ -74,16 +100,21 @@ public class AttendanceServlet extends HttpServlet {
 
             if (supabaseResponse.statusCode() >= 200
                     && supabaseResponse.statusCode() < 300) {
-                response.sendRedirect("../jsp/dashboard.jsp?ok=1");
+                response.sendRedirect(
+                        request.getContextPath()
+                        + "/jsp/dashboard.jsp?ok=1");
                 return;
             }
 
             response.sendRedirect(
-                    "../jsp/dashboard.jsp?error=supabase");
+                    request.getContextPath()
+                    + "/jsp/dashboard.jsp?error=supabase");
 
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            response.sendRedirect("../jsp/dashboard.jsp?error=interrupted");
+            response.sendRedirect(
+                    request.getContextPath()
+                    + "/jsp/dashboard.jsp?error=interrupted");
         }
     }
 

@@ -1,1 +1,4 @@
+com\student\controller\AttendanceServlet.class
+com\student\controller\LogoutServlet.class
+com\student\controller\StudentServlet.class
 com\student\controller\LoginServlet.class
